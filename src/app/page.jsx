@@ -2,10 +2,12 @@ import ExpertiseSection from "@/components/core/ExpertiseSection";
 import HeroSection from "@/components/core/HeroSection";
 import JobOpportunities from "@/components/core/JobOpportunities";
 import OurClients from "@/components/core/OurClients";
+import YatraBannerModal from "@/components/core/YatraBannerModal";
 
 const page = () => {
   return (
     <div className="">
+      <YatraBannerModal />
       <HeroSection />
       <div className="text-center my-16">
         <p className="font-bold text-2xl lg:text-4xl">

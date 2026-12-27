@@ -1,6 +1,6 @@
 import { FaBuilding, FaMapMarkerAlt, FaUserTie, FaGlobe } from "react-icons/fa";
 import anand from "@/assets/anand.png";
-import brij from "@/assets/brij.jpg";
+import brijesh from "@/assets/brijesh.jpg";
 import prachi from "@/assets/prachi.jpg";
 import mustfa from "@/assets/mustfa.png";
 import bearn from "@/assets/bearn.png";
@@ -45,11 +45,11 @@ export default function AboutPage() {
         </h2>
         <div className="flex flex-wrap justify-center gap-8">
           {[
-            // {
-            //   name: "Mr. Brijesh Tiwari",
-            //   role: "Founder - Brij International Services",
-            //   image: brij,
-            // },
+            {
+              name: "Dr. Brijesh Tiwari",
+              role: "Founder & Managing Director - Brij International Services",
+              image: brijesh,
+            },
             {
               name: "Mrs. Prachi",
               role: "CEO - Brij International Services",
