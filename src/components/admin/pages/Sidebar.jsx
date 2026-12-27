@@ -10,7 +10,7 @@ import {
   MdOutlinePermContactCalendar,
   MdOutlineWidgets,
 } from "react-icons/md";
-import { FaHome, FaVideo } from "react-icons/fa";
+import { FaHome, FaUsers, FaVideo } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import { setToken, setUser } from "@/redux/authSlice";
 import { FcBullish, FcMultipleCameras } from "react-icons/fc";
@@ -73,6 +73,11 @@ const Sidebar = () => {
       href: "/admin/get-contact",
       icon: <MdOutlinePermContactCalendar />,
       label: "Get Contact",
+    },
+    {
+      href: "/admin/yatra-registrations",
+      icon: <FaUsers />,
+      label: "Yatra Registrations",
     },
     // {
     //   href: "/admin/create-video",
