@@ -33,7 +33,7 @@ const sendYatraEmail = async (record) => {
           <tr><td style="padding: 8px; border-bottom: 1px solid #eee; font-weight: bold;">Address / पता</td><td style="padding: 8px; border-bottom: 1px solid #eee;">${esc(record.address)}</td></tr>
           <tr><td style="padding: 8px; border-bottom: 1px solid #eee; font-weight: bold;">City / शहर</td><td style="padding: 8px; border-bottom: 1px solid #eee;">${esc(record.city)}</td></tr>
           <tr><td style="padding: 8px; border-bottom: 1px solid #eee; font-weight: bold;">State / राज्य</td><td style="padding: 8px; border-bottom: 1px solid #eee;">${esc(record.state)}</td></tr>
-          <tr><td style="padding: 8px; border-bottom: 1px solid #eee; font-weight: bold;">Pincode / पिनकोड</td><td style="padding: 8px; border-bottom: 1px solid #eee;">${esc(record.pincode)}</td></tr>
+          <tr><td style="padding: 8px; border-bottom: 1px solid #eee; font-weight: bold;">Yatra Date / यात्रा तिथि</td><td style="padding: 8px; border-bottom: 1px solid #eee;">${esc(record.yatraDate)}</td></tr>
         </table>
       </div>
     </div>
@@ -77,12 +77,11 @@ exports.registerYatra = async (req, res) => {
       address = "",
       city = "",
       state = "",
-      pincode = "",
+      yatraDate = "",
     } = req.body || {};
 
     const cleanAadhar = String(aadharNumber).replace(/\D/g, "");
     const cleanMobile = String(mobileNumber).replace(/\D/g, "");
-    const cleanPincode = String(pincode).replace(/\D/g, "");
 
     if (
       !name.trim() ||
@@ -93,7 +92,7 @@ exports.registerYatra = async (req, res) => {
       !address.trim() ||
       !city.trim() ||
       !state.trim() ||
-      !cleanPincode
+      !String(yatraDate).trim()
     ) {
       return res.status(400).json({
         success: false,
@@ -122,13 +121,6 @@ exports.registerYatra = async (req, res) => {
       });
     }
 
-    if (!/^\d{6}$/.test(cleanPincode)) {
-      return res.status(400).json({
-        success: false,
-        message: "Pincode must be 6 digits / पिनकोड 6 अंकों का होना चाहिए",
-      });
-    }
-
     const payload = {
       name: name.trim(),
       fatherName: fatherName.trim(),
@@ -138,7 +130,7 @@ exports.registerYatra = async (req, res) => {
       address: address.trim(),
       city: city.trim(),
       state: state.trim(),
-      pincode: cleanPincode,
+      yatraDate: String(yatraDate).trim(),
     };
 
     if (connectDB.isConnected()) {

@@ -44,11 +44,10 @@ const yatraRegistrationSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
-    pincode: {
+    yatraDate: {
       type: String,
       required: true,
       trim: true,
-      match: [/^\d{6}$/, "Pincode must be exactly 6 digits"],
     },
   },
   { timestamps: true }

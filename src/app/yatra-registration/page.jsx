@@ -3,7 +3,7 @@
 import { useState } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
-import { CheckCircle2, Phone, MapPin, User, CreditCard, Users } from "lucide-react";
+import { CheckCircle2, Phone, MapPin, User, CreditCard, Users, Calendar } from "lucide-react";
 
 const BASE_URL =
   process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:8080/api/v1";
@@ -17,8 +17,31 @@ const INITIAL_FORM = {
   address: "",
   city: "",
   state: "",
-  pincode: "",
+  yatraDate: "",
 };
+
+const YATRA_DATES = [
+  {
+    value: "प्रथम चरण - 28 जनवरी 2027 (28 January 2027)",
+    hi: "प्रथम चरण — 28 जनवरी 2027 (पंजीयन एवं धार्मिक दर्शन यात्रा का शुभारंभ)",
+    en: "Phase 1 — 28 January 2027 (Opening Yatra)",
+  },
+  {
+    value: "द्वितीय चरण - 28 फरवरी 2027 (28 February 2027)",
+    hi: "द्वितीय चरण — 28 फरवरी 2027",
+    en: "Phase 2 — 28 February 2027",
+  },
+  {
+    value: "तृतीय चरण - 30 मार्च 2027 (30 March 2027)",
+    hi: "तृतीय चरण — 30 मार्च 2027",
+    en: "Phase 3 — 30 March 2027",
+  },
+  {
+    value: "चतुर्थ एवं अंतिम चरण - 21 जुलाई 2027 (21 July 2027)",
+    hi: "चतुर्थ एवं अंतिम चरण — 21 जुलाई 2027",
+    en: "Phase 4 (Final) — 21 July 2027",
+  },
+];
 
 const LABELS = {
   both: {
@@ -42,8 +65,8 @@ const LABELS = {
     cityPlaceholder: "शहर का नाम / Enter city",
     state: "राज्य / State",
     statePlaceholder: "राज्य का नाम / Enter state",
-    pincode: "पिनकोड (6 अंक) / Pincode (6 Digits)",
-    pincodePlaceholder: "6 अंकों का पिनकोड / 6-digit pincode",
+    yatraDate: "यात्रा का चरण / तिथि / Yatra Phase & Date",
+    yatraDateSelect: "-- यात्रा तिथि चुनें / Select Yatra Date --",
     submit: "पंजीयन जमा करें / Submit Registration",
     submitting: "जमा हो रहा है... / Submitting...",
   },
@@ -67,8 +90,8 @@ const LABELS = {
     cityPlaceholder: "शहर का नाम लिखें",
     state: "राज्य",
     statePlaceholder: "राज्य का नाम लिखें",
-    pincode: "पिनकोड (6 अंक)",
-    pincodePlaceholder: "6 अंकों का पिनकोड दर्ज करें",
+    yatraDate: "यात्रा का चरण / तिथि",
+    yatraDateSelect: "-- यात्रा तिथि चुनें --",
     submit: "पंजीयन जमा करें",
     submitting: "जमा हो रहा है...",
   },
@@ -92,8 +115,8 @@ const LABELS = {
     cityPlaceholder: "Enter city",
     state: "State",
     statePlaceholder: "Enter state",
-    pincode: "Pincode (6 Digits)",
-    pincodePlaceholder: "Enter 6-digit pincode",
+    yatraDate: "Yatra Phase & Date",
+    yatraDateSelect: "-- Select Yatra Date --",
     submit: "Submit Registration",
     submitting: "Submitting...",
   },
@@ -116,8 +139,6 @@ export default function YatraRegistrationPage() {
       nextValue = value.replace(/\D/g, "").slice(0, 12);
     } else if (name === "mobileNumber") {
       nextValue = value.replace(/\D/g, "").slice(0, 10);
-    } else if (name === "pincode") {
-      nextValue = value.replace(/\D/g, "").slice(0, 6);
     }
 
     setFormData((prev) => ({ ...prev, [name]: nextValue }));
@@ -155,9 +176,9 @@ export default function YatraRegistrationPage() {
     if (!formData.state.trim()) {
       nextErrors.state = "राज्य आवश्यक है / State is required";
     }
-    if (!/^\d{6}$/.test(formData.pincode)) {
-      nextErrors.pincode =
-        "पिनकोड 6 अंकों का होना चाहिए / Pincode must be exactly 6 digits";
+    if (!formData.yatraDate) {
+      nextErrors.yatraDate =
+        "कृपया यात्रा की तिथि चुनें / Please select Yatra date";
     }
 
     setErrors(nextErrors);
@@ -495,8 +516,8 @@ export default function YatraRegistrationPage() {
                 )}
               </div>
 
-              {/* City, State, Pincode */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {/* City & State */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-semibold text-gray-800 mb-1.5">
                     {t.city} <span className="text-red-600">*</span>
@@ -530,27 +551,38 @@ export default function YatraRegistrationPage() {
                     <p className="text-xs text-red-600 mt-1">{errors.state}</p>
                   )}
                 </div>
+              </div>
 
-                <div>
-                  <label className="block text-sm font-semibold text-gray-800 mb-1.5">
-                    {t.pincode} <span className="text-red-600">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    name="pincode"
-                    value={formData.pincode}
-                    onChange={handleChange}
-                    maxLength={6}
-                    placeholder={t.pincodePlaceholder}
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#7a1b14] text-sm"
-                  />
-                  {errors.pincode && (
-                    <p className="text-xs text-red-600 mt-1">
-                      {errors.pincode}
-                    </p>
-                  )}
-                </div>
+              {/* Yatra Date Dropdown */}
+              <div>
+                <label className="block text-sm font-semibold text-gray-800 mb-1.5">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Calendar className="w-4 h-4 text-[#7a1b14]" />
+                    {t.yatraDate} <span className="text-red-600">*</span>
+                  </span>
+                </label>
+                <select
+                  name="yatraDate"
+                  value={formData.yatraDate}
+                  onChange={handleChange}
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#7a1b14] text-sm"
+                >
+                  <option value="">{t.yatraDateSelect}</option>
+                  {YATRA_DATES.map((d) => (
+                    <option key={d.value} value={d.value}>
+                      {lang === "hi"
+                        ? d.hi
+                        : lang === "en"
+                        ? d.en
+                        : `${d.hi} / ${d.en}`}
+                    </option>
+                  ))}
+                </select>
+                {errors.yatraDate && (
+                  <p className="text-xs text-red-600 mt-1">
+                    {errors.yatraDate}
+                  </p>
+                )}
               </div>
 
               <button

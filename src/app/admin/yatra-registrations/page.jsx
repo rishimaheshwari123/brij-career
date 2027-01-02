@@ -53,7 +53,7 @@ export default function YatraRegistrationsAdminPage() {
         item.mobileNumber?.includes(q) ||
         item.city?.toLowerCase().includes(q) ||
         item.state?.toLowerCase().includes(q) ||
-        item.pincode?.includes(q)
+        item.yatraDate?.toLowerCase().includes(q)
       );
     });
   }, [registrations, search, categoryFilter]);
@@ -71,7 +71,7 @@ export default function YatraRegistrationsAdminPage() {
       "Address / पता",
       "City / शहर",
       "State / राज्य",
-      "Pincode / पिनकोड",
+      "Yatra Date / यात्रा तिथि",
       "Registered At / पंजीयन तिथि",
     ];
 
@@ -85,7 +85,7 @@ export default function YatraRegistrationsAdminPage() {
       escapeCsvCell(item.address),
       escapeCsvCell(item.city),
       escapeCsvCell(item.state),
-      asExcelText(item.pincode),
+      escapeCsvCell(item.yatraDate || "-"),
       escapeCsvCell(
         item.createdAt ? new Date(item.createdAt).toLocaleString("en-IN") : ""
       ),
@@ -191,7 +191,7 @@ export default function YatraRegistrationsAdminPage() {
                 <th className="py-3 px-4">Full Address</th>
                 <th className="py-3 px-4">City</th>
                 <th className="py-3 px-4">State</th>
-                <th className="py-3 px-4">Pincode</th>
+                <th className="py-3 px-4">Yatra Date</th>
                 <th className="py-3 px-4">Date</th>
               </tr>
             </thead>
@@ -213,7 +213,7 @@ export default function YatraRegistrationsAdminPage() {
                   <td className="py-2.5 px-4 max-w-xs">{item.address}</td>
                   <td className="py-2.5 px-4">{item.city}</td>
                   <td className="py-2.5 px-4">{item.state}</td>
-                  <td className="py-2.5 px-4 font-mono">{item.pincode}</td>
+                  <td className="py-2.5 px-4">{item.yatraDate || "-"}</td>
                   <td className="py-2.5 px-4 text-gray-600 whitespace-nowrap">
                     {item.createdAt
                       ? new Date(item.createdAt).toLocaleDateString("en-IN")
