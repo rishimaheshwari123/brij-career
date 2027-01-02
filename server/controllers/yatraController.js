@@ -142,14 +142,21 @@ exports.registerYatra = async (req, res) => {
     };
 
     if (connectDB.isConnected()) {
-      const saved = await YatraRegistration.create(payload);
-      await sendYatraEmail(saved);
-      return res.status(201).json({
-        success: true,
-        storage: "mongodb",
-        message: "Registration successful! / पंजीयन सफल रहा!",
-        data: saved,
-      });
+      try {
+        const saved = await YatraRegistration.create(payload);
+        await sendYatraEmail(saved);
+        return res.status(201).json({
+          success: true,
+          storage: "mongodb",
+          message: "Registration successful! / पंजीयन सफल रहा!",
+          data: saved,
+        });
+      } catch (mongoErr) {
+        console.warn(
+          "MongoDB insert failed, falling back to local JSON storage:",
+          mongoErr.message
+        );
+      }
     }
 
     const records = readLocalRecords();
@@ -179,22 +186,25 @@ exports.registerYatra = async (req, res) => {
 
 exports.getAllYatraRegistrations = async (req, res) => {
   try {
+    let mongoRecords = [];
     if (connectDB.isConnected()) {
-      const records = await YatraRegistration.find().sort({ createdAt: -1 });
-      return res.status(200).json({
-        success: true,
-        storage: "mongodb",
-        count: records.length,
-        data: records,
-      });
+      try {
+        mongoRecords = await YatraRegistration.find().sort({ createdAt: -1 });
+      } catch (mongoErr) {
+        console.warn("MongoDB fetch failed, reading local JSON:", mongoErr.message);
+      }
     }
 
-    const records = readLocalRecords();
+    const localRecords = readLocalRecords();
+    const merged = [...mongoRecords, ...localRecords].sort(
+      (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+    );
+
     return res.status(200).json({
       success: true,
-      storage: "local-json",
-      count: records.length,
-      data: records,
+      storage: mongoRecords.length > 0 ? "mongodb+local" : "local-json",
+      count: merged.length,
+      data: merged,
     });
   } catch (error) {
     console.error("Get yatra registrations error:", error);
